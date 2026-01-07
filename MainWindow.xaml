@@ -5,8 +5,54 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:dnet_cs_gh"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Pocket Sheet Calculator" Height="450" Width="800">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
+        <!-- Top Bar with Menu and Evaluate Button -->
+        <DockPanel Grid.Row="0" Background="#F0F0F0">
+            <!-- File Menu -->
+            <Menu DockPanel.Dock="Left" VerticalAlignment="Center">
+                <MenuItem Header="_FILE">
+                    <MenuItem Header="_Open" Click="Open_Click" InputGestureText="Ctrl+O"/>
+                    <MenuItem Header="_Save" Click="Save_Click" InputGestureText="Ctrl+S"/>
+                    <Separator/>
+                    <MenuItem Header="_Quit" Click="Quit_Click" InputGestureText="Alt+F4"/>
+                </MenuItem>
+            </Menu>
+
+            <!-- Evaluate Button (Top Right) -->
+            <Button Content="EVALUATE" 
+                    DockPanel.Dock="Right" 
+                    Click="Evaluate_Click"
+                    Padding="15,5"
+                    Margin="5"
+                    FontWeight="Bold"/>
+
+            <!-- Clear Button (Top Right, before Evaluate) -->
+            <Button Content="CLEAR" 
+                    DockPanel.Dock="Right" 
+                    Click="Clear_Click"
+                    Padding="15,5"
+                    Margin="5"/>
+
+            <!-- Spacer -->
+            <Grid/>
+        </DockPanel>
+
+        <!-- Main Text Editor -->
+        <TextBox Grid.Row="1"
+                 x:Name="EditorTextBox"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 TextWrapping="Wrap"
+                 VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"
+                 FontFamily="Consolas"
+                 FontSize="14"
+                 Padding="10"/>
     </Grid>
 </Window>
