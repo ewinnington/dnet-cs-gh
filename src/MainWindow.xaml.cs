@@ -58,6 +58,9 @@ public partial class MainWindow : Window
         
         // Enable undo/redo
         EditorTextBox.Focus();
+        
+        // Apply dark title bar after window handle is created
+        Loaded += (s, e) => ThemeManager.ApplyTitleBarTheme(this, ThemeManager.CurrentTheme == "Dark");
     }
 
     private void New_Click(object sender, RoutedEventArgs e)
@@ -428,6 +431,7 @@ public partial class MainWindow : Window
             ThemeManager.SaveSettings(settingsWindow.Theme, settingsWindow.SettingsFontSize);
             ThemeManager.ApplyTheme(settingsWindow.Theme);
             UpdateThemeMenuCheckmark();
+            ReapplySyntaxHighlighting();
         }
     }
 
@@ -438,8 +442,14 @@ public partial class MainWindow : Window
             ThemeManager.SaveSettings(theme, (int)EditorTextBox.FontSize);
             ThemeManager.ApplyTheme(theme);
             UpdateThemeMenuCheckmark();
+            ReapplySyntaxHighlighting();
             StatusText.Text = $"Theme changed to {theme}";
         }
+    }
+
+    private void ReapplySyntaxHighlighting()
+    {
+        SyntaxHighlighter.ApplyHighlighting(EditorTextBox);
     }
 
     private void UpdateThemeMenuCheckmark()

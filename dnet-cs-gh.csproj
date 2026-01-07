@@ -9,16 +9,20 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="AngouriMath" Version="1.3.0" />
+    <Compile Include="src\**\*.cs" />
+    <Page Include="src\**\*.xaml" Exclude="src\App.xaml" />
+    <ApplicationDefinition Include="src\App.xaml" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="Tests\**" />
-    <Content Remove="Tests\**" />
-    <EmbeddedResource Remove="Tests\**" />
-    <None Remove="Tests\**" />
-    <Page Remove="Tests\**" />
+    <PackageReference Include="AngouriMath" Version="1.3.0" />
   </ItemGroup>
 
 </Project>

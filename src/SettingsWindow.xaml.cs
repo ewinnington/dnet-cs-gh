@@ -18,6 +18,7 @@ public partial class SettingsWindow : Window
         ThemeComboBox.SelectedIndex = currentTheme == "Dark" ? 1 : 0;
 
         FontSizeSlider.ValueChanged += FontSizeSlider_ValueChanged;
+        Loaded += (s, e) => ThemeManager.ApplyTitleBarTheme(this, ThemeManager.CurrentTheme == "Dark");
     }
 
     private void FontSizeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

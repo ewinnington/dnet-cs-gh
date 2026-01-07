@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.IO;
 using System.Text;
 
@@ -9,6 +11,12 @@ namespace dnet_cs_gh;
 /// </summary>
 public static class ThemeManager
 {
+    // Windows API for dark title bar
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+
     private static string SettingsPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "PocketSheetCalculator",
@@ -79,8 +87,8 @@ public static class ThemeManager
     public static void ApplyTheme(string theme)
     {
         var uri = theme == "Dark"
-            ? new Uri("/DarkTheme.xaml", UriKind.Relative)
-            : new Uri("/LightTheme.xaml", UriKind.Relative);
+            ? new Uri("/src/Themes/DarkTheme.xaml", UriKind.Relative)
+            : new Uri("/src/Themes/LightTheme.xaml", UriKind.Relative);
 
         try
         {
@@ -102,10 +110,44 @@ public static class ThemeManager
                 mergedDictionaries.Add(theme_dict);
                 CurrentTheme = theme;
             }
+
+            // Apply dark title bar to all windows
+            ApplyTitleBarThemeToAllWindows(theme == "Dark");
         }
         catch
         {
             // Theme application failed, keep current theme
+        }
+    }
+
+    /// <summary>
+    /// Applies dark or light title bar to a specific window.
+    /// </summary>
+    public static void ApplyTitleBarTheme(Window window, bool isDark)
+    {
+        try
+        {
+            var hwnd = new WindowInteropHelper(window).Handle;
+            if (hwnd != IntPtr.Zero)
+            {
+                int useDarkMode = isDark ? 1 : 0;
+                DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref useDarkMode, sizeof(int));
+            }
+        }
+        catch
+        {
+            // Ignore errors - this is Windows 10 1903+ only
+        }
+    }
+
+    /// <summary>
+    /// Applies title bar theme to all open windows.
+    /// </summary>
+    private static void ApplyTitleBarThemeToAllWindows(bool isDark)
+    {
+        foreach (Window window in Application.Current.Windows)
+        {
+            ApplyTitleBarTheme(window, isDark);
         }
     }
 }

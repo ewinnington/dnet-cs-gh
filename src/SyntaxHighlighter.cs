@@ -11,11 +11,22 @@ namespace dnet_cs_gh;
 /// </summary>
 public static class SyntaxHighlighter
 {
-    // Colors for light theme
-    private static readonly SolidColorBrush CommentBrush = new(Color.FromRgb(0, 128, 0));      // Green
-    private static readonly SolidColorBrush ResultBrush = new(Color.FromRgb(0, 0, 200));       // Blue
-    private static readonly SolidColorBrush VariableBrush = new(Color.FromRgb(128, 0, 128));   // Purple
-    private static readonly SolidColorBrush ErrorBrush = new(Color.FromRgb(200, 0, 0));        // Red
+    // Get brushes from current theme resources
+    private static SolidColorBrush GetCommentBrush() => 
+        Application.Current.TryFindResource("CommentBrush") as SolidColorBrush 
+        ?? new SolidColorBrush(Color.FromRgb(0, 128, 0));
+    
+    private static SolidColorBrush GetResultBrush() => 
+        Application.Current.TryFindResource("ResultBrush") as SolidColorBrush 
+        ?? new SolidColorBrush(Color.FromRgb(0, 0, 200));
+    
+    private static SolidColorBrush GetVariableBrush() => 
+        Application.Current.TryFindResource("VariableBrush") as SolidColorBrush 
+        ?? new SolidColorBrush(Color.FromRgb(128, 0, 128));
+    
+    private static SolidColorBrush GetErrorBrush() => 
+        Application.Current.TryFindResource("ErrorBrush") as SolidColorBrush 
+        ?? new SolidColorBrush(Color.FromRgb(200, 0, 0));
 
     /// <summary>
     /// Gets the plain text content from a RichTextBox.
@@ -80,12 +91,12 @@ public static class SyntaxHighlighter
             return paragraph;
         }
 
-        // Comment lines: gray/green italic
+        // Comment lines: green italic
         if (trimmed.StartsWith("#") || trimmed.StartsWith("//"))
         {
             paragraph.Inlines.Add(new Run(line)
             {
-                Foreground = CommentBrush,
+                Foreground = GetCommentBrush(),
                 FontStyle = FontStyles.Italic
             });
             return paragraph;
@@ -104,7 +115,7 @@ public static class SyntaxHighlighter
             // Add arrow
             paragraph.Inlines.Add(new Run("->"));
 
-            // Add result part (after arrow) - italic and blue
+            // Add result part (after arrow) - italic and themed color
             if (arrowAndAfter.Length > 2)
             {
                 var resultPart = arrowAndAfter.Substring(2);
@@ -112,7 +123,7 @@ public static class SyntaxHighlighter
                 paragraph.Inlines.Add(new Run(resultPart)
                 {
                     FontStyle = FontStyles.Italic,
-                    Foreground = isError ? ErrorBrush : ResultBrush
+                    Foreground = isError ? GetErrorBrush() : GetResultBrush()
                 });
             }
 
@@ -131,11 +142,11 @@ public static class SyntaxHighlighter
             if (!string.IsNullOrEmpty(leadingSpace))
                 paragraph.Inlines.Add(new Run(leadingSpace));
 
-            // Variable name in bold purple
+            // Variable name in bold with theme color
             paragraph.Inlines.Add(new Run(variableName)
             {
                 FontWeight = FontWeights.Bold,
-                Foreground = VariableBrush
+                Foreground = GetVariableBrush()
             });
 
             paragraph.Inlines.Add(new Run(equalsSign));
@@ -175,11 +186,11 @@ public static class SyntaxHighlighter
 
             if (!isFunction && !isKeyword && !double.TryParse(match.Value, out _))
             {
-                // Variable name - bold
+                // Variable name - bold with theme color
                 paragraph.Inlines.Add(new Run(match.Value)
                 {
                     FontWeight = FontWeights.Bold,
-                    Foreground = VariableBrush
+                    Foreground = GetVariableBrush()
                 });
             }
             else

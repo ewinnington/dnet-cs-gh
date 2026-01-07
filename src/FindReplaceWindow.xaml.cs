@@ -14,6 +14,7 @@ public partial class FindReplaceWindow : Window
         InitializeComponent();
         _targetRichTextBox = targetRichTextBox;
         FindTextBox.Focus();
+        Loaded += (s, e) => ThemeManager.ApplyTitleBarTheme(this, ThemeManager.CurrentTheme == "Dark");
     }
 
     private string GetTargetText()
