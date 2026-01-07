@@ -13,6 +13,14 @@ public class SymbolicCalculator
     private readonly Dictionary<string, Entity> _variables = new();
 
     /// <summary>
+    /// Gets the count of stored variables.
+    /// </summary>
+    public int GetVariableCount()
+    {
+        return _variables.Count;
+    }
+
+    /// <summary>
     /// Clears all stored variables.
     /// </summary>
     public void ClearVariables()
@@ -33,6 +41,15 @@ public class SymbolicCalculator
         foreach (var line in lines)
         {
             var trimmedLine = line.TrimEnd('\r');
+            var trimmed = trimmedLine.Trim();
+            
+            // Skip comments - don't process them at all
+            if (trimmed.StartsWith("#") || trimmed.StartsWith("//"))
+            {
+                results.Add(trimmedLine);
+                continue;
+            }
+            
             var arrowIndex = trimmedLine.IndexOf("->");
             if (arrowIndex >= 0)
             {
@@ -80,6 +97,10 @@ public class SymbolicCalculator
         var trimmed = line.Trim();
 
         if (string.IsNullOrWhiteSpace(trimmed))
+            return line;
+
+        // Check if it's a comment (starts with # or //)
+        if (trimmed.StartsWith("#") || trimmed.StartsWith("//"))
             return line;
 
         // Check if it's an evaluation request (ends with ->)

@@ -234,6 +234,36 @@ public class SymbolicCalculatorTests
         Assert.DoesNotContain("-> 15", result);
     }
 
+    [Fact]
+    public void ClearResults_PreservesCommentLinesWithArrow()
+    {
+        // Arrange: Comment line with -> inside should not be truncated
+        var input = "x = 5\n# This is a comment -> with arrow\nx + 3 -> 8";
+
+        // Act
+        var result = _calculator.ClearResults(input);
+
+        // Assert: Comment line should remain intact, only result lines cleared
+        Assert.Contains("# This is a comment -> with arrow", result);
+        Assert.Contains("x + 3 ->", result);
+        Assert.DoesNotContain("-> 8", result);
+    }
+
+    [Fact]
+    public void ClearResults_PreservesDoubleSlashCommentWithArrow()
+    {
+        // Arrange: Double slash comment with -> should not be modified
+        var input = "x = 5\n// Comment -> this should stay\nx * 2 -> 10";
+
+        // Act
+        var result = _calculator.ClearResults(input);
+
+        // Assert: Comment line should remain completely intact
+        Assert.Contains("// Comment -> this should stay", result);
+        Assert.Contains("x * 2 ->", result);
+        Assert.DoesNotContain("-> 10", result);
+    }
+
     #endregion
 
     #region All Roots Tests
@@ -300,6 +330,79 @@ public class SymbolicCalculatorTests
         Assert.Contains("-3", result);
         Assert.Contains("{", result);
         Assert.Contains("}", result);
+    }
+
+    #endregion
+
+    #region Comment Support Tests
+
+    [Fact]
+    public void ProcessLine_HashComment_SkipsEvaluation()
+    {
+        // Arrange: A comment line starting with #
+        var line = "# This is a comment";
+
+        // Act
+        var result = _calculator.ProcessLine(line);
+
+        // Assert: Should return unchanged
+        Assert.Equal(line, result);
+    }
+
+    [Fact]
+    public void ProcessLine_DoubleSlashComment_SkipsEvaluation()
+    {
+        // Arrange: A comment line starting with //
+        var line = "// This is a comment";
+
+        // Act
+        var result = _calculator.ProcessLine(line);
+
+        // Assert: Should return unchanged
+        Assert.Equal(line, result);
+    }
+
+    [Fact]
+    public void EvaluateSheet_WithComments_IgnoresCommentLines()
+    {
+        // Arrange
+        var input = "# Setup variables\nx = 5\n// Calculate sum\nx + 3 ->";
+
+        // Act
+        var result = _calculator.EvaluateSheet(input);
+
+        // Assert: Comments should be ignored, expression evaluated
+        Assert.Contains("-> 8", result);
+        Assert.Contains("# Setup variables", result);
+        Assert.Contains("// Calculate sum", result);
+    }
+
+    [Fact]
+    public void ProcessLine_CommentWithArrow_SkipsEvaluation()
+    {
+        // Arrange: A comment line with -> inside it
+        var line = "# This is a comment with arrow -> inside";
+
+        // Act
+        var result = _calculator.ProcessLine(line);
+
+        // Assert: Should return unchanged (not evaluate the arrow)
+        Assert.Equal(line, result);
+        Assert.DoesNotContain("Error", result);
+    }
+
+    [Fact]
+    public void ProcessLine_DoubleSlashCommentWithArrow_SkipsEvaluation()
+    {
+        // Arrange: A comment line with -> inside it
+        var line = "// This shows arrow -> but it's a comment";
+
+        // Act
+        var result = _calculator.ProcessLine(line);
+
+        // Assert: Should return unchanged (not evaluate the arrow)
+        Assert.Equal(line, result);
+        Assert.DoesNotContain("Error", result);
     }
 
     #endregion

@@ -5,22 +5,50 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:dnet_cs_gh"
         mc:Ignorable="d"
-        Title="Pocket Sheet Calculator" Height="450" Width="800">
+        Title="Pocket Sheet Calculator" Height="450" Width="800"
+        Closing="Window_Closing">
+    <Window.InputBindings>
+        <KeyBinding Key="F5" Modifiers="" Command="{Binding EvaluateCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <KeyBinding Key="F9" Modifiers="" Command="{Binding ClearCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+    </Window.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Top Bar with Menu and Evaluate Button -->
-        <DockPanel Grid.Row="0" Background="#F0F0F0">
+        <DockPanel Grid.Row="0" Background="{DynamicResource MenuBackground}">
             <!-- File Menu -->
             <Menu DockPanel.Dock="Left" VerticalAlignment="Center">
                 <MenuItem Header="_FILE">
+                    <MenuItem Header="_New" Click="New_Click" InputGestureText="Ctrl+N"/>
                     <MenuItem Header="_Open" Click="Open_Click" InputGestureText="Ctrl+O"/>
                     <MenuItem Header="_Save" Click="Save_Click" InputGestureText="Ctrl+S"/>
+                    <MenuItem Header="Save _As..." Click="SaveAs_Click"/>
+                    <Separator/>
+                    <MenuItem Header="_Recent Files" x:Name="RecentFilesMenu">
+                        <MenuItem Header="(No recent files)" IsEnabled="False"/>
+                    </MenuItem>
                     <Separator/>
                     <MenuItem Header="_Quit" Click="Quit_Click" InputGestureText="Alt+F4"/>
+                </MenuItem>
+                <MenuItem Header="_EDIT">
+                    <MenuItem Header="_Find" Click="Find_Click" InputGestureText="Ctrl+F"/>
+                    <MenuItem Header="Find and _Replace" Click="FindReplace_Click" InputGestureText="Ctrl+H"/>
+                </MenuItem>
+                <MenuItem Header="_VIEW">
+                    <MenuItem Header="Theme" x:Name="ThemeMenu">
+                        <MenuItem Header="Light" Click="SetTheme_Click" Tag="Light"/>
+                        <MenuItem Header="Dark" Click="SetTheme_Click" Tag="Dark"/>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_TOOLS">
+                    <MenuItem Header="_Settings..." Click="Settings_Click" InputGestureText="Ctrl+,"/>
                 </MenuItem>
             </Menu>
 
@@ -30,29 +58,52 @@
                     Click="Evaluate_Click"
                     Padding="15,5"
                     Margin="5"
-                    FontWeight="Bold"/>
+                    FontWeight="Bold"
+                    ToolTip="Evaluate all expressions (F5)"/>
 
             <!-- Clear Button (Top Right, before Evaluate) -->
             <Button Content="CLEAR" 
                     DockPanel.Dock="Right" 
                     Click="Clear_Click"
                     Padding="15,5"
-                    Margin="5"/>
+                    Margin="5"
+                    ToolTip="Clear all results (F9)"/>
 
             <!-- Spacer -->
             <Grid/>
         </DockPanel>
 
-        <!-- Main Text Editor -->
-        <TextBox Grid.Row="1"
+        <!-- Main Text Editor with Syntax Highlighting -->
+        <RichTextBox Grid.Row="1"
                  x:Name="EditorTextBox"
                  AcceptsReturn="True"
                  AcceptsTab="True"
-                 TextWrapping="Wrap"
                  VerticalScrollBarVisibility="Auto"
                  HorizontalScrollBarVisibility="Auto"
                  FontFamily="Consolas"
                  FontSize="14"
-                 Padding="10"/>
+                 Padding="10"
+                 UndoLimit="100"
+                 TextChanged="EditorTextBox_TextChanged"
+                 Background="{DynamicResource TextBoxBackground}"
+                 Foreground="{DynamicResource TextBoxForeground}">
+            <FlowDocument>
+                <Paragraph/>
+            </FlowDocument>
+        </RichTextBox>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="2" Background="{DynamicResource StatusBarBackground}">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="FileStatusText" Text=""/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <TextBlock x:Name="VariableCountText" Text="Variables: 0"/>
+            </StatusBarItem>
+        </StatusBar>
     </Grid>
 </Window>
